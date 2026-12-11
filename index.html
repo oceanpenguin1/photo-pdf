@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>รูปเป็น PDF พร้อมพิมพ์</title>
-<meta name="claude:search" content="แอปแปลงรูปภาพเป็น PDF ขนาด A4 พร้อมพิมพ์ มีโหมดรูปทั่วไปและโหมดบัตรที่ครอบและดัดมุมให้ได้ขนาดจริง พร้อมข้อความกำกับสำเนาและช่องลงชื่อ. Image to PDF converter and ID card copy maker.">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="แอปแปลงรูปภาพเป็น PDF ขนาด A4 พร้อมพิมพ์ มีโหมดรูปทั่วไปและโหมดบัตรที่ครอบและดัดมุมให้ได้ขนาดจริง พร้อมข้อความกำกับสำเนาและช่องลงชื่อ. หน้าตาธีมน้ำแข็งสีฟ้ามีเพนกวินเป็นมาสคอต. Image to PDF converter and ID card copy maker.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Mali:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f4;--card:#fff;--ink:#17212b;--mute:#647282;--line:#d5dce3;--acc:#0b6e69;--on:#fff;--soft:#e0f0ee}
-@media(prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b2229;--ink:#e8edf2;--mute:#99a6b3;--line:#303a45;--acc:#4cc2b9;--on:#06211f;--soft:#183532}}
-:root[data-theme="dark"]{--bg:#12171c;--card:#1b2229;--ink:#e8edf2;--mute:#99a6b3;--line:#303a45;--acc:#4cc2b9;--on:#06211f;--soft:#183532}
-:root[data-theme="light"]{--bg:#eef1f4;--card:#fff;--ink:#17212b;--mute:#647282;--line:#d5dce3;--acc:#0b6e69;--on:#fff;--soft:#e0f0ee}
+:root{--bg:#e6f4fd;--card:#fff;--ink:#16304d;--mute:#56708a;--line:#cde3f3;--acc:#1769b0;--on:#fff;--soft:#e3f2ff;--sun:#ffc233}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1a2b;--card:#14263c;--ink:#e9f4ff;--mute:#9bb6d0;--line:#294461;--acc:#74c4ff;--on:#08213a;--soft:#1b3a5a;--sun:#ffc233}}
+:root[data-theme="dark"]{--bg:#0d1a2b;--card:#14263c;--ink:#e9f4ff;--mute:#9bb6d0;--line:#294461;--acc:#74c4ff;--on:#08213a;--soft:#1b3a5a;--sun:#ffc233}
+:root[data-theme="light"]{--bg:#e6f4fd;--card:#fff;--ink:#16304d;--mute:#56708a;--line:#cde3f3;--acc:#1769b0;--on:#fff;--soft:#e3f2ff;--sun:#ffc233}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif}
 button,select,input{font:inherit;color:inherit}
@@ -18,32 +18,59 @@ button{cursor:pointer;background:var(--card);border:1px solid var(--line);border
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.box{box-shadow:0 6px 18px #1769b014}
+h1,h2,#save,#share,.modes b,.drop b,#bubble{font-family:Mali,"IBM Plex Sans Thai",sans-serif}
 </style>
 </head>
-<body>
+<body data-tab="photo">
 <style>
 header,main{max-width:1060px;margin:auto;padding:16px}
 header{padding-bottom:0}h1{font-size:24px;margin:0}header p{margin:0;color:var(--mute)}
 main{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-h2{font-size:15px;margin:0 0 8px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px;color:var(--acc)}
 </style>
-<header><h1>รูปเป็น PDF พร้อมพิมพ์</h1><p>รูปของคุณประมวลผลในเครื่องนี้เท่านั้น ไม่มีการอัปโหลด</p></header>
+<style>
+header{display:flex;align-items:center;gap:14px}
+#peng{width:112px;flex:none}
+.wing{transform-origin:30px 60px;animation:wave 1.2s ease-in-out 3}
+@keyframes wave{50%{transform:rotate(18deg)}}
+h1{line-height:1.35}
+#bubble{position:relative;display:inline-block;margin:8px 0 0;padding:7px 14px;background:var(--card);border:2px solid var(--line);border-radius:16px;font-weight:600;color:var(--ink)}
+#bubble::before{content:"";position:absolute;left:-8px;top:50%;width:12px;height:12px;margin-top:-6px;background:var(--card);border:solid var(--line);border-width:0 0 2px 2px;transform:rotate(45deg)}
+@media(max-width:480px){#peng{width:84px}h1{font-size:20px}}
+</style>
+<header><svg id="peng" viewBox="0 0 120 132" role="img" aria-label="น้องเพนกวินมาสคอต">
+<ellipse cx="60" cy="126" rx="36" ry="5" fill="#0002"/>
+<ellipse cx="44" cy="121" rx="13" ry="6" fill="#ff9f43"/><ellipse cx="76" cy="121" rx="13" ry="6" fill="#ff9f43"/>
+<path class="wing" d="M25 66Q4 62 6 40Q22 46 33 58Z" fill="#244a73"/>
+<path d="M60 20C31 20 20 48 20 78C20 108 36 122 60 122S100 108 100 78C100 48 89 20 60 20Z" fill="#244a73"/>
+<path d="M60 54C52 40 31 45 32 64C27 100 40 115 60 115S93 100 88 64C89 45 68 40 60 54Z" fill="#fff"/>
+<circle cx="47" cy="62" r="5" fill="#14263c"/><circle cx="73" cy="62" r="5" fill="#14263c"/>
+<circle cx="49" cy="60" r="1.7" fill="#fff"/><circle cx="75" cy="60" r="1.7" fill="#fff"/>
+<ellipse cx="38" cy="73" rx="6" ry="3.5" fill="#ff9eae"/><ellipse cx="82" cy="73" rx="6" ry="3.5" fill="#ff9eae"/>
+<path d="M51 70Q60 65 69 70Q60 82 51 70Z" fill="#ff9f43"/>
+<path d="M33 34Q36 8 60 8T87 34Q60 25 33 34Z" fill="#ffc233"/><circle cx="60" cy="8" r="7" fill="#fff" stroke="#cde3f3"/>
+<g transform="rotate(8 80 94)"><rect x="66" y="79" width="30" height="36" rx="3" fill="#fff" stroke="#244a73" stroke-width="2.5"/><rect x="70" y="86" width="22" height="11" rx="2" fill="#e8594f"/><text x="81" y="94.5" font-size="8.5" font-weight="700" text-anchor="middle" fill="#fff" font-family="sans-serif">PDF</text><path d="M71 103h20M71 108h14" stroke="#9bb6d0" stroke-width="2"/></g>
+<path d="M96 70Q108 86 92 102Q86 90 88 78Z" fill="#244a73"/>
+</svg>
+<div><h1>รูปเป็น PDF พร้อมพิมพ์</h1><p>รูปของคุณประมวลผลในเครื่องนี้เท่านั้น ไม่มีการอัปโหลด</p>
+<div id="bubble" aria-live="polite">สวัสดี! เลือกรูปหรือถ่ายรูปมาได้เลย</div></div></header>
 <main>
 <div>
 <style>
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.modes button{text-align:left;padding:10px 12px}.modes b{display:block}.modes small{color:var(--mute)}
+.modes button{text-align:left;padding:10px 12px;border:2px solid var(--line);border-radius:16px}.modes b{display:block}.modes small{color:var(--mute)}
 .modes button[aria-pressed=true]{border:2px solid var(--acc);background:var(--soft)}
 </style>
-<section class="box"><h2>1. เลือกประเภท</h2>
+<section class="box" data-t="photo"><h2>1. เลือกประเภท</h2>
 <div class="modes">
 <button id="mGen" aria-pressed="true"><b>รูปทั่วไป</b><small>รูปถ่าย เอกสาร ใบเสร็จ</small></button>
 <button id="mCard" aria-pressed="false"><b>บัตร</b><small>บัตรประชาชน ใบขับขี่</small></button>
 </div></section>
 <style>
-.drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;cursor:pointer}
+.drop{display:block;border:2px dashed var(--acc);border-radius:18px;background:var(--soft);padding:18px;text-align:center;cursor:pointer}
 .drop.over,.drop:hover{border-color:var(--acc);background:var(--soft)}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}.drop:focus-within{border-color:var(--acc)}
 #list{list-style:none;margin:10px 0 0;padding:0}
@@ -52,8 +79,10 @@ h2{font-size:15px;margin:0 0 8px}
 #list .tools{display:flex;flex-wrap:wrap;gap:4px}#list .tools button{padding:2px 9px;font-size:13px}
 #list span{font-size:13px;font-weight:500;display:block}
 </style>
-<section class="box"><h2>2. เพิ่มรูป</h2>
-<label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple><b>แตะเพื่อเลือกรูป</b><br>หรือลากไฟล์มาวาง</label>
+<section class="box" data-t="photo"><h2>2. เพิ่มรูป</h2><div class="adds">
+<label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple><b>🖼️ เลือกรูปจากเครื่อง</b><br><span class="draghint">หรือลากไฟล์มาวาง</span></label>
+<label class="drop" style="margin-top:8px;padding:12px"><input type="file" id="cam" accept="image/*" capture="environment"><b>📷 ถ่ายรูป</b><br><small style="color:var(--mute)">เปิดกล้องบนมือถือ ถ่ายทีละรูป</small></label>
+</div>
 <p id="hint" style="margin:8px 0 0;color:var(--mute);font-size:13px" hidden>เรียงรูปเป็น หน้าบัตร แล้วตามด้วยหลังบัตร จากนั้นกด “ครอบบัตร” เพื่อจับมุมให้พอดี</p>
 <ul id="list"></ul></section>
 <style>
@@ -61,7 +90,7 @@ h2{font-size:15px;margin:0 0 8px}
 .f select,.f input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
 .chk{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 </style>
-<section class="box"><h2>3. จัดหน้า (กระดาษ A4)</h2>
+<section class="box" data-t="set"><h2>3. จัดหน้า (กระดาษ A4)</h2>
 <div id="oGen">
 <label class="f">รูปต่อหน้า<select id="per"><option>1</option><option>2</option><option>4</option><option>6</option><option>9</option></select></label>
 <label class="f">แนวกระดาษ<select id="orient"><option value="p">แนวตั้ง</option><option value="l">แนวนอน</option></select></label>
@@ -78,28 +107,30 @@ h2{font-size:15px;margin:0 0 8px}
 <label class="chk"><input type="checkbox" id="guide" checked>เส้นขอบบัตร</label>
 </div>
 <label class="chk"><input type="checkbox" id="gray">พิมพ์ขาวดำ</label>
-<fieldset style="border:1px solid var(--line);border-radius:10px;margin:8px 0 0;padding:6px 12px"><legend>หมึกเครื่องพิมพ์หมด? ติ๊กสีที่หมด</legend>
+<details style="border:1px solid var(--line);border-radius:12px;margin:8px 0 0;padding:6px 12px"><summary style="cursor:pointer">หมึกเครื่องพิมพ์หมด? แตะเพื่อเลือกสีที่หมด</summary>
 <div style="display:flex;flex-wrap:wrap;gap:4px 14px">
 <label class="chk"><input type="checkbox" id="outK">ดำ</label>
 <label class="chk"><input type="checkbox" id="outC">ฟ้า (Cyan)</label>
 <label class="chk"><input type="checkbox" id="outM">ชมพู (Magenta)</label>
 <label class="chk"><input type="checkbox" id="outY">เหลือง (Yellow)</label></div>
-<p id="inkNote" role="status" style="margin:0;font-size:13px;color:var(--mute)"></p></fieldset>
+<p id="inkNote" role="status" style="margin:0;font-size:13px;color:var(--mute)"></p></details>
 </section>
 </div>
 <div>
 <style>
 .side{position:sticky;top:12px}@media(max-width:800px){.side{position:static}}
-#save{width:100%;background:var(--acc);color:var(--on);border:0;padding:12px;font-weight:700;font-size:17px}
+#save{width:100%;background:var(--sun);color:#3a2800;border:0;border-bottom:4px solid #d99400;border-radius:16px;padding:12px;font-weight:700;font-size:18px}
+#save:active:enabled{transform:translateY(2px);border-bottom-width:2px}
 #pages{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-height:68vh;overflow:auto;margin-top:12px}
 #pages figure{margin:0;text-align:center;font-size:12px;color:var(--mute);width:min(100%,340px)}
 #pages canvas{width:100%;background:#fff;box-shadow:0 2px 12px #0003}
 </style>
 <section class="box side">
-<button id="save" disabled>ดาวน์โหลด PDF</button>
-<button id="share" disabled hidden style="width:100%;margin-top:8px;padding:10px;font-weight:700">แชร์ PDF ไปแอปอื่น</button>
+<div class="actions"><div class="btns"><button id="save" disabled>ดาวน์โหลด PDF</button>
+<button id="share" disabled hidden style="width:100%;margin-top:8px;padding:10px;font-weight:700;border-radius:16px">แชร์ PDF ไปแอปอื่น</button>
+</div><p id="msg" role="status" style="margin:8px 0 0;font-size:13px;color:var(--mute)">ตอนพิมพ์ให้เลือก “ขนาดจริง / 100%”</p>
+</div>
 <p id="shareTip" hidden style="margin:8px 0 0;font-size:13px;color:var(--mute)">จะส่งไปแอปอื่น: ดาวน์โหลดก่อน แล้วเปิดไฟล์และกดแชร์จากโทรศัพท์</p>
-<p id="msg" role="status" style="margin:8px 0 0;font-size:13px;color:var(--mute)">ตอนพิมพ์ให้เลือก “ขนาดจริง / 100%” บัตรจะได้ขนาดตรง</p>
 <div id="pages"><p style="color:var(--mute)">ตัวอย่างหน้ากระดาษจะแสดงตรงนี้</p></div>
 </section>
 </div>
@@ -112,13 +143,33 @@ dialog::backdrop{background:#000a}
 </style>
 <dialog id="crop"><b>ลากจุดทั้ง 4 ไปวางที่มุมบัตร</b><canvas id="stage"></canvas>
 <div class="row"><button id="cAll">รีเซ็ต</button><button id="cNo">ยกเลิก</button><button id="cOk" style="background:var(--acc);color:var(--on)">ใช้การครอบนี้</button></div></dialog>
+<style>
+.btns{display:flex;gap:8px}.btns #share{width:auto!important;margin-top:0!important;flex:none}
+@media(max-width:800px){
+body{font-size:13px;line-height:1.45}
+header{padding:8px 12px 0;gap:8px}#peng{width:56px}h1{font-size:16px}header p{font-size:10.5px}
+#bubble{margin-top:3px;padding:2px 9px;font-size:11.5px}
+main{display:block;padding:8px 10px}
+.box{padding:9px 10px;margin-bottom:8px;border-radius:14px}h2{font-size:14px;margin-bottom:5px}
+.modes button{padding:4px 10px}.modes small{font-size:10.5px;display:block}
+.adds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adds .drop{margin:0!important;padding:7px 4px!important;font-size:12px}.adds .drop small,.adds .drop br,.draghint{display:none}
+#hint{font-size:11px!important;margin-top:5px!important}
+#list{margin-top:6px}#list canvas{width:48px;height:36px}#list li{padding:4px 0}#list span{font-size:11.5px}#list .tools button{padding:1px 8px;font-size:12px}
+#oGen,#oCard{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.f{display:block;margin-bottom:5px;font-size:12px}.f select,.f input{padding:3px 6px}
+#oCard .f:has(#mark),#oCard .chk{grid-column:1/-1}.chk{margin-bottom:2px}
+#save{padding:7px;font-size:15px}#msg,#shareTip{font-size:11px!important;margin-top:4px!important}
+#pages{max-height:none;margin-top:8px}#pages figure{width:min(100%,230px)}
+}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const CW=85.6,CH=54;
 let items=[],mode='gen',timer,busy=false;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
-const say=t=>$('msg').textContent=t;
+const say=t=>$('msg').textContent=$('bubble').textContent=t;
 
 function defaultQuad(c){
   let w=c.width,h=w*CH/CW;if(h>c.height){h=c.height;w=h*CW/CH}
@@ -269,6 +320,7 @@ function preview(){
   timer=setTimeout(()=>{
     const pages=layout(),el=$('pages');el.textContent='';
     $('save').disabled=$('share').disabled=!pages.length||busy;
+    $('bubble').textContent=pages.length?`พร้อมแล้ว! ได้ ${pages.length} หน้า กดดาวน์โหลดได้เลย`:'สวัสดี! เลือกรูปหรือถ่ายรูปมาได้เลย';
     if(!pages.length){el.textContent='ตัวอย่างหน้ากระดาษจะแสดงตรงนี้';return}
     pages.slice(0,12).forEach((p,i)=>{
       const f=document.createElement('figure'),cap=document.createElement('figcaption');
@@ -339,7 +391,7 @@ function setMode(m){
   $('oGen').hidden=m!=='gen';$('oCard').hidden=$('hint').hidden=m!=='card';refresh();
 }
 $('mGen').onclick=()=>setMode('gen');$('mCard').onclick=()=>setMode('card');
-$('file').onchange=e=>{add([...e.target.files]);e.target.value=''};
+$('file').onchange=$('cam').onchange=e=>{add([...e.target.files]);e.target.value=''};
 for(const ev of ['dragover','dragleave','drop'])$('drop').addEventListener(ev,e=>{
   e.preventDefault();$('drop').classList.toggle('over',ev==='dragover');
   if(ev==='drop')add([...e.dataTransfer.files]);
