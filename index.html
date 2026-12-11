@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รูปเป็น PDF พร้อมพิมพ์</title>
+<meta name="claude:search" content="แอปแปลงรูปภาพเป็น PDF ขนาด A4 พร้อมพิมพ์ มีโหมดรูปทั่วไปและโหมดบัตรที่ครอบและดัดมุมให้ได้ขนาดจริง พร้อมข้อความกำกับสำเนาและช่องลงชื่อ. Image to PDF converter and ID card copy maker.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17212b;--mute:#647282;--line:#d5dce3;--acc:#0b6e69;--on:#fff;--soft:#e0f0ee}
+@media(prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b2229;--ink:#e8edf2;--mute:#99a6b3;--line:#303a45;--acc:#4cc2b9;--on:#06211f;--soft:#183532}}
+:root[data-theme="dark"]{--bg:#12171c;--card:#1b2229;--ink:#e8edf2;--mute:#99a6b3;--line:#303a45;--acc:#4cc2b9;--on:#06211f;--soft:#183532}
+:root[data-theme="light"]{--bg:#eef1f4;--card:#fff;--ink:#17212b;--mute:#647282;--line:#d5dce3;--acc:#0b6e69;--on:#fff;--soft:#e0f0ee}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header,main{max-width:1060px;margin:auto;padding:16px}
+header{padding-bottom:0}h1{font-size:24px;margin:0}header p{margin:0;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px}
+</style>
+<header><h1>รูปเป็น PDF พร้อมพิมพ์</h1><p>รูปของคุณประมวลผลในเครื่องนี้เท่านั้น ไม่มีการอัปโหลด</p></header>
+<main>
+<div>
+<style>
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes button{text-align:left;padding:10px 12px}.modes b{display:block}.modes small{color:var(--mute)}
+.modes button[aria-pressed=true]{border:2px solid var(--acc);background:var(--soft)}
+</style>
+<section class="box"><h2>1. เลือกประเภท</h2>
+<div class="modes">
+<button id="mGen" aria-pressed="true"><b>รูปทั่วไป</b><small>รูปถ่าย เอกสาร ใบเสร็จ</small></button>
+<button id="mCard" aria-pressed="false"><b>บัตร</b><small>บัตรประชาชน ใบขับขี่</small></button>
+</div></section>
+<style>
+.drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;cursor:pointer}
+.drop.over,.drop:hover{border-color:var(--acc);background:var(--soft)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop:focus-within{border-color:var(--acc)}
+#list{list-style:none;margin:10px 0 0;padding:0}
+#list li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+#list canvas{width:76px;height:56px;object-fit:contain;flex:none;background:var(--bg);border-radius:6px}
+#list .tools{display:flex;flex-wrap:wrap;gap:4px}#list .tools button{padding:2px 9px;font-size:13px}
+#list span{font-size:13px;font-weight:500;display:block}
+</style>
+<section class="box"><h2>2. เพิ่มรูป</h2>
+<label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple><b>แตะเพื่อเลือกรูป</b><br>หรือลากไฟล์มาวาง</label>
+<p id="hint" style="margin:8px 0 0;color:var(--mute);font-size:13px" hidden>เรียงรูปเป็น หน้าบัตร แล้วตามด้วยหลังบัตร จากนั้นกด “ครอบบัตร” เพื่อจับมุมให้พอดี</p>
+<ul id="list"></ul></section>
+<style>
+.f{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.f select,.f input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.chk{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+</style>
+<section class="box"><h2>3. จัดหน้า (กระดาษ A4)</h2>
+<div id="oGen">
+<label class="f">รูปต่อหน้า<select id="per"><option>1</option><option>2</option><option>4</option><option>6</option><option>9</option></select></label>
+<label class="f">แนวกระดาษ<select id="orient"><option value="p">แนวตั้ง</option><option value="l">แนวนอน</option></select></label>
+<label class="f">การวางรูป<select id="fit"><option value="contain">เห็นครบทั้งรูป</option><option value="cover">เต็มช่อง (ตัดขอบ)</option></select></label>
+<label class="f">ขอบกระดาษ<select id="margin"><option value="0">ไม่มีขอบ</option><option value="6">แคบ</option><option value="12" selected>ปกติ</option><option value="20">กว้าง</option></select></label>
+</div>
+<div id="oCard" hidden>
+<label class="f">ด้านของบัตร<select id="sides"><option value="2">หน้า และ หลัง</option><option value="1">ด้านเดียว</option></select></label>
+<label class="f">การจัดวาง<select id="layout"><option value="center">กลางหน้า 1 ใบ</option><option value="save">ประหยัดกระดาษ</option></select></label>
+<label class="f">ขนาดบัตร<select id="scale"><option value="1">เท่าของจริง</option><option value="1.5">ขยาย 1.5 เท่า</option></select></label>
+<label class="f">จำนวนชุด<input id="copies" type="number" min="1" max="20" value="1"></label>
+<label class="f">ข้อความคาดบัตร<input id="mark" placeholder="เช่น ใช้สำหรับสมัครงานเท่านั้น" maxlength="80"></label>
+<label class="chk"><input type="checkbox" id="sign">เพิ่มช่อง “สำเนาถูกต้อง / ลงชื่อ”</label>
+<label class="chk"><input type="checkbox" id="guide" checked>เส้นขอบบัตร</label>
+</div>
+<label class="chk"><input type="checkbox" id="gray">พิมพ์ขาวดำ</label>
+<fieldset style="border:1px solid var(--line);border-radius:10px;margin:8px 0 0;padding:6px 12px"><legend>หมึกเครื่องพิมพ์หมด? ติ๊กสีที่หมด</legend>
+<div style="display:flex;flex-wrap:wrap;gap:4px 14px">
+<label class="chk"><input type="checkbox" id="outK">ดำ</label>
+<label class="chk"><input type="checkbox" id="outC">ฟ้า (Cyan)</label>
+<label class="chk"><input type="checkbox" id="outM">ชมพู (Magenta)</label>
+<label class="chk"><input type="checkbox" id="outY">เหลือง (Yellow)</label></div>
+<p id="inkNote" role="status" style="margin:0;font-size:13px;color:var(--mute)"></p></fieldset>
+</section>
+</div>
+<div>
+<style>
+.side{position:sticky;top:12px}@media(max-width:800px){.side{position:static}}
+#save{width:100%;background:var(--acc);color:var(--on);border:0;padding:12px;font-weight:700;font-size:17px}
+#pages{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-height:68vh;overflow:auto;margin-top:12px}
+#pages figure{margin:0;text-align:center;font-size:12px;color:var(--mute);width:min(100%,340px)}
+#pages canvas{width:100%;background:#fff;box-shadow:0 2px 12px #0003}
+</style>
+<section class="box side">
+<button id="save" disabled>ดาวน์โหลด PDF</button>
+<button id="share" disabled hidden style="width:100%;margin-top:8px;padding:10px;font-weight:700">แชร์ PDF ไปแอปอื่น</button>
+<p id="shareTip" hidden style="margin:8px 0 0;font-size:13px;color:var(--mute)">จะส่งไปแอปอื่น: ดาวน์โหลดก่อน แล้วเปิดไฟล์และกดแชร์จากโทรศัพท์</p>
+<p id="msg" role="status" style="margin:8px 0 0;font-size:13px;color:var(--mute)">ตอนพิมพ์ให้เลือก “ขนาดจริง / 100%” บัตรจะได้ขนาดตรง</p>
+<div id="pages"><p style="color:var(--mute)">ตัวอย่างหน้ากระดาษจะแสดงตรงนี้</p></div>
+</section>
+</div>
+</main>
+<style>
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:14px;width:min(96vw,640px)}
+dialog::backdrop{background:#000a}
+#stage{display:block;margin:8px auto;max-width:100%;touch-action:none;cursor:grab}
+.row{display:flex;gap:8px;justify-content:flex-end}
+</style>
+<dialog id="crop"><b>ลากจุดทั้ง 4 ไปวางที่มุมบัตร</b><canvas id="stage"></canvas>
+<div class="row"><button id="cAll">รีเซ็ต</button><button id="cNo">ยกเลิก</button><button id="cOk" style="background:var(--acc);color:var(--on)">ใช้การครอบนี้</button></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const CW=85.6,CH=54;
+let items=[],mode='gen',timer,busy=false;
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const say=t=>$('msg').textContent=t;
+
+function defaultQuad(c){
+  let w=c.width,h=w*CH/CW;if(h>c.height){h=c.height;w=h*CW/CH}
+  const x=(c.width-w)/2/c.width,y=(c.height-h)/2/c.height,X=1-x,Y=1-y;
+  return [[x,y],[X,y],[X,Y],[x,Y]];
+}
+// perspective correction: map each output pixel back into the source quad
+function warp(src,q){
+  const W=1011,H=638,p=q.map(([x,y])=>[x*(src.width-1),y*(src.height-1)]);
+  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p;
+  const dx1=x1-x2,dx2=x3-x2,sx=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,sy=y0-y1+y2-y3;
+  const d=dx1*dy2-dx2*dy1||1e-9,g=(sx*dy2-dx2*sy)/d,h=(dx1*sy-sx*dy1)/d;
+  const a=x1-x0+g*x1,b=x3-x0+h*x3,e=y1-y0+g*y1,f=y3-y0+h*y3;
+  const S=src.getContext('2d').getImageData(0,0,src.width,src.height).data;
+  const out=mk(W,H),o=out.getContext('2d'),img=o.createImageData(W,H),D=img.data,sw=src.width;
+  for(let j=0;j<H;j++){const v=j/(H-1);for(let i=0;i<W;i++){
+    const u=i/(W-1),z=g*u+h*v+1;
+    const X=Math.min(sw-1.001,Math.max(0,(a*u+b*v+x0)/z)),Y=Math.min(src.height-1.001,Math.max(0,(e*u+f*v+y0)/z));
+    const ix=X|0,iy=Y|0,fx=X-ix,fy=Y-iy,k=(iy*sw+ix)*4,n=k+sw*4,t=(j*W+i)*4;
+    for(let c=0;c<3;c++)D[t+c]=(S[k+c]*(1-fx)+S[k+4+c]*fx)*(1-fy)+(S[n+c]*(1-fx)+S[n+4+c]*fx)*fy;
+    D[t+3]=255;
+  }}
+  o.putImageData(img,0,0);return out;
+}
+const cardOf=it=>it.card||(it.card=warp(it.src,it.quad));
+
+async function add(files){
+  let bad=0;
+  for(const f of files){
+    const url=URL.createObjectURL(f),im=new Image();
+    try{
+      im.src=url;await im.decode();
+      const s=Math.min(1,2600/Math.max(im.naturalWidth,im.naturalHeight));
+      const c=mk(im.naturalWidth*s,im.naturalHeight*s),x=c.getContext('2d');
+      x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+      items.push({src:c,quad:defaultQuad(c),card:null});
+    }catch(e){bad++}
+    URL.revokeObjectURL(url);
+  }
+  refresh();
+  if(bad)say(`เปิดไม่ได้ ${bad} ไฟล์ ลองใช้ JPG หรือ PNG`);
+}
+function rotate(it){
+  const s=it.src,c=mk(s.height,s.width),x=c.getContext('2d');
+  x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(s,0,0);
+  it.src=c;it.quad=defaultQuad(c);it.card=null;
+}
+function renderList(){
+  const ul=$('list');ul.textContent='';
+  items.forEach((it,i)=>{
+    const li=document.createElement('li'),show=mode==='card'?cardOf(it):it.src;
+    const th=mk(152,152*show.height/show.width);th.getContext('2d').drawImage(show,0,0,th.width,th.height);
+    const box=document.createElement('div'),name=document.createElement('span'),tools=document.createElement('div');
+    tools.className='tools';
+    name.textContent=mode==='card'&&$('sides').value==='2'?`บัตรใบที่ ${(i>>1)+1} · ${i%2?'ด้านหลัง':'ด้านหน้า'}`:`รูปที่ ${i+1}`;
+    const btn=(t,label,fn,off)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',label);b.title=label;b.disabled=!!off;b.onclick=fn;tools.append(b)};
+    if(mode==='card')btn('ครอบบัตร','ครอบบัตร',()=>openCrop(it));
+    btn('↻','หมุน',()=>{rotate(it);refresh()});
+    btn('↑','เลื่อนขึ้น',()=>{[items[i-1],items[i]]=[it,items[i-1]];refresh()},!i);
+    btn('↓','เลื่อนลง',()=>{[items[i+1],items[i]]=[it,items[i+1]];refresh()},i===items.length-1);
+    btn('ลบ','ลบ',()=>{items.splice(i,1);refresh()});
+    box.append(name,tools);li.append(th,box);ul.append(li);
+  });
+}
+
+function layout(){
+  const pages=[];if(!items.length)return pages;
+  if(mode==='gen'){
+    const n=+$('per').value,land=$('orient').value==='l',W=land?297:210,H=land?210:297,m=+$('margin').value,g=n>1?4:0;
+    let [cols,rows]={1:[1,1],2:[1,2],4:[2,2],6:[2,3],9:[3,3]}[n];if(land)[cols,rows]=[rows,cols];
+    const w=(W-2*m-g*(cols-1))/cols,h=(H-2*m-g*(rows-1))/rows;
+    for(let i=0;i<items.length;i+=n)pages.push({W,H,boxes:items.slice(i,i+n).map((it,k)=>({img:it.src,x:m+(k%cols)*(w+g),y:m+Math.floor(k/cols)*(h+g),w,h,fit:$('fit').value}))});
+    return pages;
+  }
+  const per=+$('sides').value,sets=[],copies=Math.min(20,Math.max(1,+$('copies').value||1)),sign=$('sign').checked;
+  for(let i=0;i<items.length;i+=per){const s=items.slice(i,i+per).map(cardOf);for(let c=0;c<copies;c++)sets.push(s)}
+  const box=(img,x,y,w,h)=>({img,x,y,w,h,fit:'cover',card:true});
+  if($('layout').value==='center'){
+    const k=+$('scale').value,w=CW*k,h=CH*k,g=12;
+    for(const s of sets){
+      const y=(297-(s.length*h+(s.length-1)*g)-(sign?40:0))/2;
+      pages.push({W:210,H:297,sign:sign?y+s.length*(h+g)+8:0,boxes:s.map((c,j)=>box(c,(210-w)/2,y+j*(h+g),w,h))});
+    }
+  }else{
+    // actual size only; pairs sit side by side, 4 rows per page
+    const rows=per===2?sets:[];if(per===1)for(let i=0;i<sets.length;i+=2)rows.push(sets.slice(i,i+2).map(s=>s[0]));
+    const left=(210-2*CW-8)/2;
+    for(let i=0;i<rows.length;i+=4){
+      const boxes=[];rows.slice(i,i+4).forEach((r,j)=>r.forEach((c,k)=>boxes.push(box(c,left+k*(CW+8),18+j*(CH+7),CW,CH))));
+      pages.push({W:210,H:297,sign:sign?262:0,boxes});
+    }
+  }
+  return pages;
+}
+
+// returns null for full colour, otherwise the single tone the page is redrawn in
+function ink(){
+  const out=k=>$('out'+k).checked,[K,C,M,Y]=['K','C','M','Y'].map(out);
+  const black={rgb:[0,0,0],gamma:1,note:'จะเป็นขาวดำ ใช้หมึกดำ ตอนพิมพ์ให้เลือก “ขาวดำ / Grayscale”'};
+  const tone=(rgb,name,gamma=1)=>({rgb,gamma,note:`จะเป็นโทน${name}ทั้งหน้า ตอนพิมพ์ให้เลือก “สี / Color”`});
+  if(!K)return C||M||Y?black:$('gray').checked?black:null;
+  if(!C&&!M)return tone([0,0,255],'น้ำเงิน');
+  if(!M&&!Y)return tone([255,0,0],'แดง',1.4);
+  if(!C&&!Y)return tone([0,255,0],'เขียว',1.8);
+  if(!C)return tone([0,255,255],'ฟ้า',1.8);
+  if(!M)return tone([255,0,255],'ชมพู',1.5);
+  if(!Y)return {rgb:[255,255,0],gamma:2,note:'เหลือแค่สีเหลือง ตัวหนังสือจะจางจนอ่านแทบไม่ออก ควรเติมหมึกก่อน'};
+  return {rgb:[0,0,0],gamma:1,note:'ติ๊กว่าหมดทุกสี ต้องเติมหมึกก่อนพิมพ์'};
+}
+
+function draw(page,ppm){
+  const c=mk(page.W*ppm,page.H*ppm),x=c.getContext('2d'),tint=ink(),mark=$('mark').value.trim();
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(ppm,ppm);x.imageSmoothingQuality='high';
+  for(const b of page.boxes){
+    const s=(b.fit==='cover'?Math.max:Math.min)(b.w/b.img.width,b.h/b.img.height),w=b.img.width*s,h=b.img.height*s;
+    const shape=()=>{x.beginPath();b.card&&x.roundRect?x.roundRect(b.x,b.y,b.w,b.h,3.18*b.w/CW):x.rect(b.x,b.y,b.w,b.h)};
+    x.save();shape();x.clip();
+    x.drawImage(b.img,b.x+(b.w-w)/2,b.y+(b.h-h)/2,w,h);
+    if(b.card&&mark){
+      x.translate(b.x+b.w/2,b.y+b.h/2);x.rotate(-Math.atan2(b.h,b.w)*.8);
+      const k=b.w/CW;x.font=`700 ${10}px "IBM Plex Sans Thai",sans-serif`;
+      const size=Math.min(5*k,10*b.w*.88/x.measureText(mark).width);
+      x.font=`700 ${size}px "IBM Plex Sans Thai",sans-serif`;
+      x.textAlign='center';x.textBaseline='middle';x.fillStyle=x.strokeStyle='rgba(10,45,130,.72)';x.lineWidth=.35*k;
+      x.fillText(mark,0,0);
+      for(const y of [-size*.95,size*.95]){x.beginPath();x.moveTo(-b.w,y);x.lineTo(b.w,y);x.stroke()}
+    }
+    x.restore();
+    if(b.card&&$('guide').checked){shape();x.strokeStyle='#999';x.lineWidth=.2;x.stroke()}
+  }
+  if(page.sign){
+    x.fillStyle='#111';x.textAlign='center';x.textBaseline='top';x.font='4.5px "IBM Plex Sans Thai",sans-serif';
+    ['สำเนาถูกต้อง','ลงชื่อ ..............................................','( .............................................. )'].forEach((t,i)=>x.fillText(t,105,page.sign+i*9));
+  }
+  if(tint){
+    const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+    for(let i=0;i<p.length;i+=4){
+      const l=Math.pow((.299*p[i]+.587*p[i+1]+.114*p[i+2])/255,tint.gamma);
+      for(let k=0;k<3;k++)p[i+k]=tint.rgb[k]+(255-tint.rgb[k])*l;
+    }
+    x.putImageData(d,0,0);
+  }
+  return c;
+}
+
+function preview(){
+  clearTimeout(timer);made=null;rev++;
+  timer=setTimeout(()=>{
+    const pages=layout(),el=$('pages');el.textContent='';
+    $('save').disabled=$('share').disabled=!pages.length||busy;
+    if(!pages.length){el.textContent='ตัวอย่างหน้ากระดาษจะแสดงตรงนี้';return}
+    pages.slice(0,12).forEach((p,i)=>{
+      const f=document.createElement('figure'),cap=document.createElement('figcaption');
+      cap.textContent=`หน้า ${i+1} จาก ${pages.length}`;f.append(draw(p,3),cap);el.append(f);
+    });
+  },120);
+}
+function refresh(){renderList();preview()}
+
+let dl=null;
+if(window.claude?.use)window.claude.use('downloads').then(d=>dl=d);
+const inClaude=!!window.claude?.use;
+let canShare=false,made=null,rev=0;
+try{canShare=!inClaude&&!!navigator.canShare?.({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]})}catch(e){}
+$('share').hidden=!canShare;$('shareTip').hidden=canShare;
+const lock=on=>{busy=on;$('save').disabled=$('share').disabled=on||!items.length};
+
+// builds the PDF once and reuses it until a setting changes
+async function build(){
+  if(made)return made;
+  const start=rev,pages=layout(),filename=mode==='card'?'card-copy.pdf':'photos.pdf',dpi=mode==='card'?300:220;
+  await document.fonts.load('700 10px "IBM Plex Sans Thai"','ก');
+  let pdf;
+  for(let i=0;i<pages.length;i++){
+    say(`กำลังสร้างหน้า ${i+1}/${pages.length}…`);await new Promise(r=>setTimeout(r,20));
+    const p=pages[i],o=p.W>p.H?'l':'p';
+    if(pdf)pdf.addPage('a4',o);else pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:o,compress:true});
+    pdf.addImage(draw(p,dpi/25.4).toDataURL('image/jpeg',.92),'JPEG',0,0,p.W,p.H);
+  }
+  const out={filename,data:pdf.output('blob')};
+  if(start===rev)made=out;
+  return out;
+}
+$('save').onclick=async()=>{
+  if(!items.length)return;
+  lock(true);
+  try{
+    const {filename,data}=await build();
+    if(inClaude){
+      dl=dl||await window.claude.use('downloads');
+      if(!dl)throw new Error('หน้านี้ไม่อนุญาตให้ดาวน์โหลด ลองเปิดผ่านแอป Claude ด้วยบัญชีของคุณ');
+      await dl.save({filename,data});
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();
+    }
+    say('สร้าง PDF แล้ว ตอนพิมพ์ให้เลือก “ขนาดจริง / 100%”');
+  }catch(e){say('ยังบันทึกไม่ได้: '+(e.message||e.code||'ถูกยกเลิก'))}
+  lock(false);
+};
+$('share').onclick=async()=>{
+  if(!items.length)return;
+  lock(true);
+  try{
+    const {filename,data}=await build();
+    await navigator.share({files:[new File([data],filename,{type:'application/pdf'})]});
+    say('ส่งไปยังแอปที่เลือกแล้ว');
+  }catch(e){
+    // slow builds can outlive the tap that allows sharing; the second tap uses the cached file
+    if(e.name==='NotAllowedError')say('ไฟล์พร้อมแล้ว แตะ “แชร์ PDF” อีกครั้ง');
+    else if(e.name==='AbortError')say('ยกเลิกการแชร์');
+    else say('แชร์ไม่ได้ ลองกดดาวน์โหลดแทน');
+  }
+  lock(false);
+};
+
+function setMode(m){
+  mode=m;$('mGen').setAttribute('aria-pressed',m==='gen');$('mCard').setAttribute('aria-pressed',m==='card');
+  $('oGen').hidden=m!=='gen';$('oCard').hidden=$('hint').hidden=m!=='card';refresh();
+}
+$('mGen').onclick=()=>setMode('gen');$('mCard').onclick=()=>setMode('card');
+$('file').onchange=e=>{add([...e.target.files]);e.target.value=''};
+for(const ev of ['dragover','dragleave','drop'])$('drop').addEventListener(ev,e=>{
+  e.preventDefault();$('drop').classList.toggle('over',ev==='dragover');
+  if(ev==='drop')add([...e.dataTransfer.files]);
+});
+for(const id of ['per','orient','fit','margin','layout','scale','copies','mark','sign','guide','gray','outK','outC','outM','outY'])$(id).addEventListener('input',()=>{
+  $('scale').disabled=$('layout').value==='save';$('inkNote').textContent=ink()?.note||'';preview();
+});
+$('sides').oninput=refresh;
+
+let cur,quad,drag=-1;const st=$('stage'),PAD=18;
+function paint(){
+  const x=st.getContext('2d'),w=st.width-2*PAD,h=st.height-2*PAD;
+  x.clearRect(0,0,st.width,st.height);x.drawImage(cur.src,PAD,PAD,w,h);
+  const p=quad.map(([a,b])=>[PAD+a*w,PAD+b*h]);
+  x.beginPath();p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.closePath();
+  x.strokeStyle='#00d1b8';x.lineWidth=2;x.stroke();
+  for(const [a,b] of p){x.beginPath();x.arc(a,b,11,0,7);x.fillStyle='#00d1b855';x.fill();x.stroke()}
+}
+function openCrop(it){
+  cur=it;quad=it.quad.map(p=>[...p]);$('crop').showModal();
+  const s=Math.min((Math.min(innerWidth*.96,640)-30-2*PAD)/it.src.width,(innerHeight*.65-2*PAD)/it.src.height);
+  st.width=it.src.width*s+2*PAD;st.height=it.src.height*s+2*PAD;paint();
+}
+const at=e=>{const r=st.getBoundingClientRect(),k=st.width/r.width;
+  return [((e.clientX-r.left)*k-PAD)/(st.width-2*PAD),((e.clientY-r.top)*k-PAD)/(st.height-2*PAD)]};
+st.onpointerdown=e=>{
+  const [a,b]=at(e);const d=quad.map(([x,y])=>Math.hypot((x-a)*st.width,(y-b)*st.height));
+  drag=d.indexOf(Math.min(...d));st.setPointerCapture(e.pointerId);st.onpointermove(e);
+};
+st.onpointermove=e=>{if(drag<0)return;quad[drag]=at(e).map(v=>Math.min(1,Math.max(0,v)));paint()};
+st.onpointerup=st.onpointercancel=()=>drag=-1;
+$('cAll').onclick=()=>{quad=defaultQuad(cur.src);paint()};
+$('cNo').onclick=()=>$('crop').close();
+$('cOk').onclick=()=>{cur.quad=quad;cur.card=null;$('crop').close();refresh()};
+document.fonts?.ready.then(preview);
+</script>
+</body>
+</html>
